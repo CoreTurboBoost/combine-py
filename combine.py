@@ -5,7 +5,7 @@ argv = sys.argv.copy()
 argc = len(argv)
 
 VERSION_MAJOR = 0
-VERSION_MINOR = 1
+VERSION_MINOR = 2
 VERSION_PATCH = 0
 
 if (argc == 1):
@@ -17,13 +17,13 @@ if (argv[1] == "--help" or argv[1] == "-h"):
     print(f" Description: Combines separate image files into a single image file")
     print(f" \'python3 {argv[0]} --version\' for application version")
     print(f" \'python3 {argv[0]} --error-codes\' for application error_codes")
-    print(f" Usage: {sys.argv[0]} [Options]")
+    print(f" Usage: {sys.argv[0]} [Options] [input-file-paths]")
     print(f" Options:")
-    print(f"   -i [file-path]       - input image file from [file-path]")
     print(f"   -o [file-path]       - output image to [file-path]")
     print(f"   --allign-left-right  - allign the images from left to right")
     print(f"   --allign-top-bottom  - allign the images from top to bottom")
     print(f"   --script             - disables interactivity")
+    print(f"   --verbose            - verbose output")
     print(f" ")
     print(f" Dependencies:")
     print(f"   - pygame module (2.x.x)")
@@ -49,6 +49,7 @@ pygame.init()
 app_option_state_allign_left_right = False
 app_option_state_allign_top_bottom = False
 app_option_state_script = False
+app_option_state_verbose = False
 
 input_images = []
 output_image_filepath = ""
@@ -63,15 +64,7 @@ for arg_index in range(1, argc):
         continue
     
     arg = argv[arg_index]
-    if (arg == "-i"):
-        if (arg_index +1 < argc):
-            input_images_filepath.append(argv[arg_index+1])
-            skip_arg_count = 1
-        else:
-            print(f"[ARG] \'-i\' needs an input [file-path]", file=sys.stderr)
-            arg_error_count += 1
-            break
-    elif (arg == "-o"):
+    if (arg == "-o"):
         if (arg_index +1 < argc):
             if (output_image_filepath == ""):
                 output_image_filepath = argv[arg_index+1]
@@ -85,6 +78,10 @@ for arg_index in range(1, argc):
         app_option_state_allign_top_bottom = True
     elif (arg == "--script"):
         app_option_state_script = True
+    elif (arg == "--verbose"):
+        app_option_state_verbose = True
+    elif (arg[0] != "-"):
+        input_images_filepath.append(arg)
     else:
         print(f"[ARG] \'{arg}\' not recognised", file=sys.stderr)
         arg_error_count += 1
@@ -114,13 +111,16 @@ if (output_image_filepath == None):
 
 # Loading input files from filepaths
 
+if (app_option_state_verbose):
+    print(f"[APP] [VERBOSE] Input file paths : {input_images_filepath}")
+
 input_images_surface = []
 
 error_filepath_not_found_count = 0
 for input_filepath_index in input_images_filepath:
     try:
         input_images_surface.append(pygame.image.load(input_filepath_index))
-    except:
+    except FileNotFoundError:
         print(f"[APP] Could not load image \'{input_filepath_index}\'")
 
 if (error_filepath_not_found_count > 0):
