@@ -5,7 +5,7 @@ argv = sys.argv.copy()
 argc = len(argv)
 
 VERSION_MAJOR = 0
-VERSION_MINOR = 2
+VERSION_MINOR = 3
 VERSION_PATCH = 0
 
 if (argc == 1):
@@ -155,6 +155,16 @@ for input_surface in input_images_surface:
     if (app_option_state_allign_top_bottom):
         offset[1] += input_surface.get_height()
 
+if (pathlib.Path(output_image_filepath).exists() and not app_option_state_script):
+    print(f"Warning output image file path: \'{output_image_file_path}\' already exists")
+    continue_input = None
+    while True:
+        continue_input = input("Continue Y[es] n[o]").lower()
+        if (continue_input == "y" or continue_input == "yes" or continue_input == ""):
+            break
+        if (continue_input == "n" or continue_input == "no"):
+            print("Exiting program")
+            sys.exit()
 try:
     pygame.image.save(output_image_surface, output_image_filepath)
 except:
