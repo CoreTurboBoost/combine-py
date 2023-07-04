@@ -1,0 +1,179 @@
+
+import sys
+
+argv = sys.argv.copy()
+argc = len(argv)
+
+VERSION_MAJOR = 0
+VERSION_MINOR = 1
+VERSION_PATCH = 0
+
+if (argc == 1):
+    print(f"\'{sys.argv[0]} --help\' for help page")
+    sys.exit()
+
+if (argv[1] == "--help" or argv[1] == "-h"):
+
+    print(f" Description: Combines separate image files into a single image file")
+    print(f" \'python3 {argv[0]} --version\' for application version")
+    print(f" \'python3 {argv[0]} --error-codes\' for application error_codes")
+    print(f" Usage: {sys.argv[0]} [Options]")
+    print(f" Options:")
+    print(f"   -i [file-path]       - input image file from [file-path]")
+    print(f"   -o [file-path]       - output image to [file-path]")
+    print(f"   --allign-left-right  - allign the images from left to right")
+    print(f"   --allign-top-bottom  - allign the images from top to bottom")
+    print(f"   --script             - disables interactivity")
+    print(f" ")
+    print(f" Dependencies:")
+    print(f"   - pygame module (2.x.x)")
+    sys.exit()
+
+if (argv[1] == "--version"):
+    print(f"Version: {VERSION_MAJOR}.{VERSION_MINOR}.{VERSION_PATCH}")
+    sys.exit()
+
+app_error_code_arg_error = 1
+app_error_code_filepath_not_found = 2
+app_error_code_missing_required_option = 3
+app_error_code_colliding_options = 4
+if (argv[1] == "--error-codes"):
+    print(f" arg error: {app_error_code_arg_error}")
+    print(f" file path not found: {app_error_code_filepath_not_found}")
+    print(f" missing required option(s): {app_error_code_missing_required_options}")
+    print(f" colliding defined options: {app_error_code_colliding_options}")
+
+import pygame
+pygame.init()
+
+app_option_state_allign_left_right = False
+app_option_state_allign_top_bottom = False
+app_option_state_script = False
+
+input_images = []
+output_image_filepath = ""
+input_images_filepath = []
+
+arg_error_count = 0
+skip_arg_count = 0
+for arg_index in range(1, argc):
+
+    if (skip_arg_count > 0):
+        skip_arg_count -= 1
+        continue
+    
+    arg = argv[arg_index]
+    if (arg == "-i"):
+        if (arg_index +1 < argc):
+            input_images_filepath.append(argv[arg_index+1])
+            skip_arg_count = 1
+        else:
+            print(f"[ARG] \'-i\' needs an input [file-path]", file=sys.stderr)
+            arg_error_count += 1
+            break
+    elif (arg == "-o"):
+        if (arg_index +1 < argc):
+            if (output_image_filepath == ""):
+                output_image_filepath = argv[arg_index+1]
+                skip_arg_count = 1
+            else:
+                print(f"[ARG] \'-o\', input image can only be assigned once, already {output_image_filepath}", file=sys.stderr)
+                arg_error_count += 1
+    elif (arg == "--allign-left-right"):
+        app_option_state_allign_left_right = True
+    elif (arg == "--allign-top-bottom"):
+        app_option_state_allign_top_bottom = True
+    elif (arg == "--script"):
+        app_option_state_script = True
+    else:
+        print(f"[ARG] \'{arg}\' not recognised", file=sys.stderr)
+        arg_error_count += 1
+
+if (arg_error_count > 0):
+    print(f"[APP] Exiting. [ARG] Error count: {arg_error_count}")
+    sys.exit(app_error_code_arg_error)
+
+if (app_option_state_allign_left_right == 0 and app_option_state_allign_top_bottom == 0 ):
+    if (app_option_state_script):
+        print(f"[APP] Exiting. Need allignment option")
+        sys.exit(app_error_code_missing_required_option)
+    else:
+        print(f"[APP] Warning. No allignment option given. Using allign left to right")
+        app_option_state_allign_left_right = True
+
+if (app_option_state_allign_left_right and app_option_state_allign_top_bottom):
+    print(f"[APP] Exiting. Both allignment options cannot be used at the same time")
+    sys.exit(app_error_code_colliding_options)
+
+if (input_images_filepath == []):
+    print(f"[APP] Exiting. Need at least a input image")
+    sys.exit(app_error_code_missing_required_option)
+if (output_image_filepath == None):
+    print(f"[APP] Exiting. Need output image file path")
+    sys.exit(app_error_code_missing_required_option)
+
+# Loading input files from filepaths
+
+input_images_surface = []
+
+error_filepath_not_found_count = 0
+for input_filepath_index in input_images_filepath:
+    try:
+        input_images_surface.append(pygame.image.load(input_filepath_index))
+    except:
+        print(f"[APP] Could not load image \'{input_filepath_index}\'")
+
+if (error_filepath_not_found_count > 0):
+    print(f"[APP] Input filepath error")
+    sys.exit(app_error_code_filepath_not_found)
+
+max_width = 0
+max_height = 0
+if (app_option_state_allign_left_right):
+    for surface in input_images_surface:
+        max_width += surface.get_width()
+        if (surface.get_height() > max_height):
+            max_height = surface.get_height()
+    
+if (app_option_state_allign_top_bottom):
+    for surface in input_images_surface:
+        max_height += surface.get_height()
+        if (surface.get_width() > max_width):
+            max_width = surface.get_width()
+
+output_image_surface = pygame.Surface((max_width, max_height), pygame.SRCALPHA)
+
+offset = [0, 0]
+for input_surface in input_images_surface:
+
+    for pixelx in range(input_surface.get_width()):
+        for pixely in range(input_surface.get_height()):
+            pixel_color = input_surface.get_at((pixelx, pixely))
+            output_image_surface.set_at((offset[0]+pixelx, offset[1]+pixely), pixel_color)
+    if (app_option_state_allign_left_right):
+        offset[0] += input_surface.get_width()
+    if (app_option_state_allign_top_bottom):
+        offset[1] += input_surface.get_height()
+
+try:
+    pygame.image.save(output_image_surface, output_image_filepath)
+except:
+    print(f"[APP] Could not save to file path: {output_image_filepath}")
+    if (app_option_state_script):
+        sys.exit(app_error_code_filepath_not_found)
+
+    print("Empty input would exit without saving file")
+    new_filepath = None
+    state_continue = True
+    while state_continue:
+        new_filepath = input("Enter new file path: ")
+        if (new_filepath == ""):
+            confirm_input = input("Confirm: (Y[es]/no)")
+            confirm_input_lower = confirm_input.lower()
+            if (confirm_input_lower == "y" or confirm_input_lower == "yes" or confirm_input_lower == ""):
+                sys.exit(app_error_code_filepath_not_found)
+        try:
+            pygame.image.save(output_image_surface, new_filepath)
+            state_continue = False
+        except:
+            print("Failed to save to \'{new_filepath}\'")
