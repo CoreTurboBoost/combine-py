@@ -22,7 +22,7 @@ if (argv[1] == "--help" or argv[1] == "-h"):
     print(f"   -o [file-path]       - output image to [file-path]")
     print(f"   --allign-left-right  - allign the images from left to right")
     print(f"   --allign-top-bottom  - allign the images from top to bottom")
-    print(f"   --script             - disables interactivity")
+    print(f"   --script             - disables interactivity, strict input")
     print(f"   --verbose            - verbose output")
     print(f" ")
     print(f" Dependencies:")
