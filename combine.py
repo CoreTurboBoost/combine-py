@@ -6,8 +6,8 @@ argv = sys.argv.copy()
 argc = len(argv)
 
 VERSION_MAJOR = 0
-VERSION_MINOR = 3
-VERSION_PATCH = 2
+VERSION_MINOR = 4
+VERSION_PATCH = 0
 
 if (argc == 1):
     print(f"\'{sys.argv[0]} --help\' for help page")
@@ -21,8 +21,8 @@ if (argv[1] == "--help" or argv[1] == "-h"):
     print(f" Usage: {sys.argv[0]} [Options] [input-file-paths]")
     print(f" Options:")
     print(f"   -o [file-path]       - output image to [file-path]")
-    print(f"   --allign-left-right  - allign the images from left to right")
-    print(f"   --allign-top-bottom  - allign the images from top to bottom")
+    print(f"   --align-left-right  - align the images from left to right")
+    print(f"   --align-top-bottom  - align the images from top to bottom")
     print(f"   --script             - disables interactivity, strict input")
     print(f"   --verbose            - verbose output")
     print(f" ")
@@ -47,8 +47,8 @@ if (argv[1] == "--error-codes"):
 import pygame
 pygame.init()
 
-app_option_state_allign_left_right = False
-app_option_state_allign_top_bottom = False
+app_option_state_align_left_right = False
+app_option_state_align_top_bottom = False
 app_option_state_script = False
 app_option_state_verbose = False
 
@@ -73,10 +73,10 @@ for arg_index in range(1, argc):
             else:
                 print(f"[ARG] \'-o\', input image can only be assigned once, already {output_image_filepath}", file=sys.stderr)
                 arg_error_count += 1
-    elif (arg == "--allign-left-right"):
-        app_option_state_allign_left_right = True
-    elif (arg == "--allign-top-bottom"):
-        app_option_state_allign_top_bottom = True
+    elif (arg == "--align-left-right"):
+        app_option_state_align_left_right = True
+    elif (arg == "--align-top-bottom"):
+        app_option_state_align_top_bottom = True
     elif (arg == "--script"):
         app_option_state_script = True
     elif (arg == "--verbose"):
@@ -95,16 +95,16 @@ if (arg_error_count > 0):
     print(f"[APP] Exiting. [ARG] Error count: {arg_error_count}")
     sys.exit(app_error_code_arg_error)
 
-if (app_option_state_allign_left_right == 0 and app_option_state_allign_top_bottom == 0 ):
+if (app_option_state_align_left_right == 0 and app_option_state_align_top_bottom == 0 ):
     if (app_option_state_script):
-        print(f"[APP] Exiting. Need allignment option")
+        print(f"[APP] Exiting. Need alignment option")
         sys.exit(app_error_code_missing_required_option)
     else:
-        print(f"[APP] Warning. No allignment option given. Using allign left to right")
-        app_option_state_allign_left_right = True
+        print(f"[APP] Warning. No alignment option given. Using align left to right")
+        app_option_state_align_left_right = True
 
-if (app_option_state_allign_left_right and app_option_state_allign_top_bottom):
-    print(f"[APP] Exiting. Both allignment options cannot be used at the same time")
+if (app_option_state_align_left_right and app_option_state_align_top_bottom):
+    print(f"[APP] Exiting. Both alignment options cannot be used at the same time")
     sys.exit(app_error_code_colliding_options)
 
 if (input_images_filepath == []):
@@ -134,13 +134,13 @@ if (error_filepath_not_found_count > 0):
 
 max_width = 0
 max_height = 0
-if (app_option_state_allign_left_right):
+if (app_option_state_align_left_right):
     for surface in input_images_surface:
         max_width += surface.get_width()
         if (surface.get_height() > max_height):
             max_height = surface.get_height()
     
-if (app_option_state_allign_top_bottom):
+if (app_option_state_align_top_bottom):
     for surface in input_images_surface:
         max_height += surface.get_height()
         if (surface.get_width() > max_width):
@@ -155,9 +155,9 @@ for input_surface in input_images_surface:
         for pixely in range(input_surface.get_height()):
             pixel_color = input_surface.get_at((pixelx, pixely))
             output_image_surface.set_at((offset[0]+pixelx, offset[1]+pixely), pixel_color)
-    if (app_option_state_allign_left_right):
+    if (app_option_state_align_left_right):
         offset[0] += input_surface.get_width()
-    if (app_option_state_allign_top_bottom):
+    if (app_option_state_align_top_bottom):
         offset[1] += input_surface.get_height()
 
 if (pathlib.Path(output_image_filepath).exists() and not app_option_state_script):
