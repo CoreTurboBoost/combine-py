@@ -6,7 +6,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 3
-VERSION_PATCH = 0
+VERSION_PATCH = 1
 
 if (argc == 1):
     print(f"\'{sys.argv[0]} --help\' for help page")
@@ -160,7 +160,7 @@ if (pathlib.Path(output_image_filepath).exists() and not app_option_state_script
     continue_input = None
     while True:
         continue_input = input("Continue Y[es] n[o]").lower()
-        if (continue_input == "y" or continue_input == "yes" or continue_input == ""):
+        if (continue_input in ["y", "ye", "yes"] or continue_input == ""):
             break
         if (continue_input == "n" or continue_input == "no"):
             print("Exiting program")
@@ -180,7 +180,7 @@ except:
         if (new_filepath == ""):
             confirm_input = input("Confirm: (Y[es]/no)")
             confirm_input_lower = confirm_input.lower()
-            if (confirm_input_lower == "y" or confirm_input_lower == "yes" or confirm_input_lower == ""):
+            if (confirm_input_lower in ["y", "ye", "yes"] or confirm_input_lower == ""):
                 sys.exit(app_error_code_filepath_not_found)
         try:
             pygame.image.save(output_image_surface, new_filepath)
