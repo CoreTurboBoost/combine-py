@@ -1,12 +1,13 @@
 
 import sys
+import pathlib
 
 argv = sys.argv.copy()
 argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 3
-VERSION_PATCH = 1
+VERSION_PATCH = 2
 
 if (argc == 1):
     print(f"\'{sys.argv[0]} --help\' for help page")
@@ -85,6 +86,10 @@ for arg_index in range(1, argc):
     else:
         print(f"[ARG] \'{arg}\' not recognised", file=sys.stderr)
         arg_error_count += 1
+        
+if (output_image_filepath == ""):
+    print(f"[APP] Warning no output file path specified. using out.png")
+    output_image_filepath = "out.png"
 
 if (arg_error_count > 0):
     print(f"[APP] Exiting. [ARG] Error count: {arg_error_count}")
@@ -156,7 +161,7 @@ for input_surface in input_images_surface:
         offset[1] += input_surface.get_height()
 
 if (pathlib.Path(output_image_filepath).exists() and not app_option_state_script):
-    print(f"Warning output image file path: \'{output_image_file_path}\' already exists")
+    print(f"Warning output image file path: \'{output_image_filepath}\' already exists")
     continue_input = None
     while True:
         continue_input = input("Continue Y[es] n[o]").lower()
