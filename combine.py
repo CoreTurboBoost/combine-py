@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 1
+VERSION_PATCH = 2
 
 if (argc == 1):
     print(f"\'{sys.argv[0]} --help\' for help page")
@@ -126,7 +126,10 @@ for input_filepath_index in input_images_filepath:
     try:
         input_images_surface.append(pygame.image.load(input_filepath_index))
     except FileNotFoundError:
-        print(f"[APP] Could not load image \'{input_filepath_index}\'")
+        print(f"[APP] Could not find image \'{input_filepath_index}\'")
+        error_filepath_not_found_count == 1
+    except pygame.error:
+        print("[APP] Could not load image \'{input_filepath_index}\', {sys.exc_info()[1]}")
         error_filepath_not_found_count == 1
 
 if (error_filepath_not_found_count > 0 and app_option_state_script):
