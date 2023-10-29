@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 6
+VERSION_PATCH = 7
 
 if (argc == 1):
     print(f"\'{sys.argv[0]} --help\' for help page")
@@ -121,10 +121,23 @@ if (output_image_filepath == None):
     print(f"[APP] Exiting. Need output image file path")
     sys.exit(app_error_code_missing_required_option)
 
-# Loading input files from file paths
-
 if (app_option_state_verbose):
-    print(f"[APP] [VERBOSE] Input file paths : {input_images_filepath}")
+    input_images_filepath_str = ""
+    for input_image_filepath_index, input_image_filepath in enumerate(input_images_filepath):
+        input_images_filepath_str += f"\'{input_image_filepath}\'"
+        if (input_image_filepath_index != len(input_images_filepath) -1):
+            input_images_filepath_str += ", "
+    print(f"[APP] [VERBOSE] Input file paths: {input_images_filepath_str}")
+    print(f"[APP] [VERBOSE] Output file path: {output_image_filepath}")
+    print(f"[APP] [VERBOSE] Script mode enabled: {app_option_state_script}")
+    alignment_type_str = "Unrecognised alignment type"
+    if (app_option_state_align_left_right):
+        alignment_type_str = "left to right"
+    elif (app_option_state_align_top_bottom):
+        alignment_type_str = "top to bottom"
+    print(f"[APP] [VERBOSE] Alignment type: {alignment_type_str}")
+
+# Loading input files from file paths
 
 input_images_surface = []
 
@@ -156,6 +169,9 @@ if (app_option_state_align_top_bottom):
         max_height += surface.get_height()
         if (surface.get_width() > max_width):
             max_width = surface.get_width()
+
+if (app_option_state_verbose):
+    print(f"[APP] [VERBOSE] Output image pixel size (width, height): ({max_width}, {max_height})")
 
 if (max_width == 0 or max_height == 0):
     print(f"[APP] Exiting. Output image width or height is zero")
