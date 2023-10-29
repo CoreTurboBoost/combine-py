@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 3
+VERSION_PATCH = 4
 
 if (argc == 1):
     print(f"\'{sys.argv[0]} --help\' for help page")
@@ -85,23 +85,23 @@ for arg_index in range(1, argc):
     elif (arg[0] != "-"):
         input_images_filepath.append(arg)
     else:
-        print(f"[ARG] \'{arg}\' not recognised", file=sys.stderr)
+        print(f"[APP] [ARG] \'{arg}\' not recognised", file=sys.stderr)
         arg_error_count += 1
         
-if (output_image_filepath == ""):
-    print(f"[APP] Warning no output file path specified. using out.png")
+if (output_image_filepath == "" and not app_option_state_script):
+    print(f"[APP] Warning. No output file path specified. using out.png", file=sys.stderr)
     output_image_filepath = "out.png"
 
 if (arg_error_count > 0):
     print(f"[APP] Exiting. [ARG] Error count: {arg_error_count}")
     sys.exit(app_error_code_arg_error)
 
-if (app_option_state_align_left_right == 0 and app_option_state_align_top_bottom == 0 ):
+if (app_option_state_align_left_right == False and app_option_state_align_top_bottom == False):
     if (app_option_state_script):
         print(f"[APP] Exiting. Need alignment option")
         sys.exit(app_error_code_missing_required_option)
     else:
-        print(f"[APP] Warning. No alignment option given. Using align left to right")
+        print(f"[APP] Warning. No alignment option given. Using align left to right", file=sys.stderr)
         app_option_state_align_left_right = True
 
 if (app_option_state_align_left_right and app_option_state_align_top_bottom):
@@ -115,7 +115,7 @@ if (output_image_filepath == None):
     print(f"[APP] Exiting. Need output image file path")
     sys.exit(app_error_code_missing_required_option)
 
-# Loading input files from filepaths
+# Loading input files from file paths
 
 if (app_option_state_verbose):
     print(f"[APP] [VERBOSE] Input file paths : {input_images_filepath}")
@@ -127,14 +127,14 @@ for input_filepath_index in input_images_filepath:
     try:
         input_images_surface.append(pygame.image.load(input_filepath_index))
     except FileNotFoundError:
-        print(f"[APP] Could not find image \'{input_filepath_index}\'")
+        print(f"[APP] Warning. Could not find image \'{input_filepath_index}\'", file=sys.stderr)
         error_filepath_not_found_count == 1
     except pygame.error:
-        print(f"[APP] Could not load image \'{input_filepath_index}\', {sys.exc_info()[1]}")
+        print(f"[APP] Warning. Could not load image \'{input_filepath_index}\', {sys.exc_info()[1]}", file=sys.stderr)
         error_filepath_not_found_count == 1
 
 if (error_filepath_not_found_count > 0 and app_option_state_script):
-    print(f"[APP] Input filepath error, in strict mode")
+    print(f"[APP] Exiting. Input file path error count: {error_filepath_not_found_count}")
     sys.exit(app_error_code_filepath_not_found)
 
 max_width = 0
@@ -166,7 +166,7 @@ for input_surface in input_images_surface:
         offset[1] += input_surface.get_height()
 
 if (pathlib.Path(output_image_filepath).exists() and not app_option_state_script):
-    print(f"Warning output image file path: \'{output_image_filepath}\' already exists")
+    print(f"Warning. Output image file path: \'{output_image_filepath}\' already exists")
     continue_input = None
     while True:
         continue_input = input("Continue Y[es] n[o]").lower()
