@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 5
+VERSION_PATCH = 6
 
 if (argc == 1):
     print(f"\'{sys.argv[0]} --help\' for help page")
@@ -38,11 +38,13 @@ app_error_code_arg_error = 1
 app_error_code_filepath_not_found = 2
 app_error_code_missing_required_option = 3
 app_error_code_colliding_options = 4
+app_error_code_image_size_zero = 5
 if (argv[1] == "--error-codes"):
     print(f" arg error: {app_error_code_arg_error}")
     print(f" file path not found: {app_error_code_filepath_not_found}")
     print(f" missing required option(s): {app_error_code_missing_required_option}")
     print(f" colliding defined options: {app_error_code_colliding_options}")
+    print(f" width or hight of image is zero: {app_error_code_image_size_zero}")
     sys.exit()
 
 import pygame
@@ -126,19 +128,19 @@ if (app_option_state_verbose):
 
 input_images_surface = []
 
-error_filepath_not_found_count = 0
+error_filepath_load_count = 0
 for input_filepath_index in input_images_filepath:
     try:
         input_images_surface.append(pygame.image.load(input_filepath_index))
     except FileNotFoundError:
         print(f"[APP] Warning. Could not find image \'{input_filepath_index}\'", file=sys.stderr)
-        error_filepath_not_found_count == 1
+        error_filepath_load_count += 1
     except pygame.error:
         print(f"[APP] Warning. Could not load image \'{input_filepath_index}\', {sys.exc_info()[1]}", file=sys.stderr)
-        error_filepath_not_found_count == 1
+        error_filepath_load_count += 1
 
-if (error_filepath_not_found_count > 0 and app_option_state_script):
-    print(f"[APP] Exiting. Input file path error count: {error_filepath_not_found_count}")
+if (error_filepath_load_count > 0 and app_option_state_script):
+    print(f"[APP] Exiting. Input file path error count: {error_filepath_load_count}")
     sys.exit(app_error_code_filepath_not_found)
 
 max_width = 0
@@ -154,6 +156,10 @@ if (app_option_state_align_top_bottom):
         max_height += surface.get_height()
         if (surface.get_width() > max_width):
             max_width = surface.get_width()
+
+if (max_width == 0 or max_height == 0):
+    print(f"[APP] Exiting. Output image width or height is zero")
+    sys.exit(app_error_code_image_size_zero)
 
 output_image_surface = pygame.Surface((max_width, max_height), pygame.SRCALPHA)
 
