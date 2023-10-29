@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 0
+VERSION_PATCH = 1
 
 if (argc == 1):
     print(f"\'{sys.argv[0]} --help\' for help page")
@@ -21,8 +21,8 @@ if (argv[1] == "--help" or argv[1] == "-h"):
     print(f" Usage: {sys.argv[0]} [Options] [input-file-paths]")
     print(f" Options:")
     print(f"   -o [file-path]       - output image to [file-path]")
-    print(f"   --align-left-right  - align the images from left to right")
-    print(f"   --align-top-bottom  - align the images from top to bottom")
+    print(f"   --align-left-right   - align the images from left to right")
+    print(f"   --align-top-bottom   - align the images from top to bottom")
     print(f"   --script             - disables interactivity, strict input")
     print(f"   --verbose            - verbose output")
     print(f" ")
@@ -127,9 +127,10 @@ for input_filepath_index in input_images_filepath:
         input_images_surface.append(pygame.image.load(input_filepath_index))
     except FileNotFoundError:
         print(f"[APP] Could not load image \'{input_filepath_index}\'")
+        error_filepath_not_found_count == 1
 
-if (error_filepath_not_found_count > 0):
-    print(f"[APP] Input filepath error")
+if (error_filepath_not_found_count > 0 and app_option_state_script):
+    print(f"[APP] Input filepath error, in strict mode")
     sys.exit(app_error_code_filepath_not_found)
 
 max_width = 0
