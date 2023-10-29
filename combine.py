@@ -41,7 +41,7 @@ app_error_code_colliding_options = 4
 if (argv[1] == "--error-codes"):
     print(f" arg error: {app_error_code_arg_error}")
     print(f" file path not found: {app_error_code_filepath_not_found}")
-    print(f" missing required option(s): {app_error_code_missing_required_options}")
+    print(f" missing required option(s): {app_error_code_missing_required_option}")
     print(f" colliding defined options: {app_error_code_colliding_options}")
     sys.exit()
 
