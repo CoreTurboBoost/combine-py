@@ -130,7 +130,7 @@ for input_filepath_index in input_images_filepath:
         print(f"[APP] Could not find image \'{input_filepath_index}\'")
         error_filepath_not_found_count == 1
     except pygame.error:
-        print("[APP] Could not load image \'{input_filepath_index}\', {sys.exc_info()[1]}")
+        print(f"[APP] Could not load image \'{input_filepath_index}\', {sys.exc_info()[1]}")
         error_filepath_not_found_count == 1
 
 if (error_filepath_not_found_count > 0 and app_option_state_script):
@@ -196,4 +196,4 @@ except:
             pygame.image.save(output_image_surface, new_filepath)
             state_continue = False
         except:
-            print("Failed to save to \'{new_filepath}\'")
+            print(f"Failed to save to \'{new_filepath}\'")
