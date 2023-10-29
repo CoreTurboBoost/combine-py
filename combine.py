@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 4
+VERSION_PATCH = 5
 
 if (argc == 1):
     print(f"\'{sys.argv[0]} --help\' for help page")
@@ -104,9 +104,13 @@ if (app_option_state_align_left_right == False and app_option_state_align_top_bo
         print(f"[APP] Warning. No alignment option given. Using align left to right", file=sys.stderr)
         app_option_state_align_left_right = True
 
-if (app_option_state_align_left_right and app_option_state_align_top_bottom):
+if (app_option_state_align_left_right and app_option_state_align_top_bottom and app_option_state_script):
     print(f"[APP] Exiting. Both alignment options cannot be used at the same time")
     sys.exit(app_error_code_colliding_options)
+elif (app_option_state_align_left_right and app_option_state_align_top_bottom):
+    print(f"[APP] Warning. Both alignment options connet be used at the same time. Using alignment left to right only.", file=sys.stderr)
+    app_option_state_align_left_right = True
+    app_option_state_align_top_bottom = False
 
 if (input_images_filepath == []):
     print(f"[APP] Exiting. Need at least a input image")
