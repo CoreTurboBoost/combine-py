@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 2
+VERSION_PATCH = 3
 
 if (argc == 1):
     print(f"\'{sys.argv[0]} --help\' for help page")
@@ -43,6 +43,7 @@ if (argv[1] == "--error-codes"):
     print(f" file path not found: {app_error_code_filepath_not_found}")
     print(f" missing required option(s): {app_error_code_missing_required_options}")
     print(f" colliding defined options: {app_error_code_colliding_options}")
+    sys.exit()
 
 import pygame
 pygame.init()
