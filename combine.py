@@ -195,7 +195,7 @@ if (pathlib.Path(output_image_filepath).exists() and not app_option_state_script
     print(f"Warning. Output image file path: \'{output_image_filepath}\' already exists")
     continue_input = None
     while True:
-        continue_input = input("Continue Y[es] n[o]").lower()
+        continue_input = input("Continue Y[es] n[o]").lower().strip()
         if (continue_input in ["y", "ye", "yes"] or continue_input == ""):
             break
         if (continue_input == "n" or continue_input == "no"):
