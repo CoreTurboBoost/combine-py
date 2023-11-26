@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 11
+VERSION_PATCH = 12
 
 if (argc == 1):
     print(f"\'python3 {argv[0]} --help\' for help page")
@@ -195,19 +195,20 @@ if (pathlib.Path(output_image_filepath).exists() and not app_option_state_script
     print(f"Warning. Output image file path: \'{output_image_filepath}\' already exists")
     continue_input = None
     while True:
-        continue_input = input("Continue Y[es] n[o]").lower().strip()
+        continue_input = input("Override file and continue anyway (Y[es] n[o]): ").lower().strip()
         if (continue_input in ["y", "ye", "yes"] or continue_input == ""):
             break
         if (continue_input == "n" or continue_input == "no"):
             print("Exiting program")
             sys.exit()
+        print(f"Input option not recognised. Enter y or n")
 try:
     pygame.image.save(output_image_surface, output_image_filepath)
 except:
     if (app_option_state_script):
         print(f"[{argv[0]}] Exiting. Could not save to file path: {output_image_filepath}")
         sys.exit(app_error_code_filepath_not_found)
-    print(f"[{argv[0]}] Could not save to file path: {output_image_filepath}", file=sys.stderr)
+    print(f"[{argv[0]}] Could not save to file path: {output_image_filepath}")
 
     print("Empty input would exit without saving file")
     new_filepath = None
@@ -223,4 +224,4 @@ except:
             pygame.image.save(output_image_surface, new_filepath)
             state_continue = False
         except:
-            print(f"Failed to save to \'{new_filepath}\'", file=sys.stderr)
+            print(f"Failed to save to \'{new_filepath}\'")
