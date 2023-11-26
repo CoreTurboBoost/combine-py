@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 9
+VERSION_PATCH = 10
 
 if (argc == 1):
     print(f"\'python3 {argv[0]} --help\' for help page")
@@ -107,10 +107,10 @@ if (app_option_state_align_left_right == False and app_option_state_align_top_bo
         app_option_state_align_left_right = True
 
 if (app_option_state_align_left_right and app_option_state_align_top_bottom and app_option_state_script):
-    print(f"[{argv[0]}] Exiting. Both alignment options cannot be used at the same time")
+    print(f"[{argv[0]}] Exiting. Only one align option can be used at once")
     sys.exit(app_error_code_colliding_options)
 elif (app_option_state_align_left_right and app_option_state_align_top_bottom):
-    print(f"[{argv[0]}] Warning. Both alignment options connet be used at the same time. Using alignment left to right only.", file=sys.stderr)
+    print(f"[{argv[0]}] Warning. Only one align option can be used at once. Using alignment left to right only.", file=sys.stderr)
     app_option_state_align_left_right = True
     app_option_state_align_top_bottom = False
 
