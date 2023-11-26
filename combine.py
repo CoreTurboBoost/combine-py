@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 8
+VERSION_PATCH = 9
 
 if (argc == 1):
     print(f"\'python3 {argv[0]} --help\' for help page")
@@ -204,9 +204,10 @@ if (pathlib.Path(output_image_filepath).exists() and not app_option_state_script
 try:
     pygame.image.save(output_image_surface, output_image_filepath)
 except:
-    print(f"[{argv[0]}] Could not save to file path: {output_image_filepath}")
     if (app_option_state_script):
+        print(f"[{argv[0]}] Exiting. Could not save to file path: {output_image_filepath}")
         sys.exit(app_error_code_filepath_not_found)
+    print(f"[{argv[0]}] Could not save to file path: {output_image_filepath}", file=sys.stderr)
 
     print("Empty input would exit without saving file")
     new_filepath = None
@@ -222,4 +223,4 @@ except:
             pygame.image.save(output_image_surface, new_filepath)
             state_continue = False
         except:
-            print(f"Failed to save to \'{new_filepath}\'")
+            print(f"Failed to save to \'{new_filepath}\'", file=sys.stderr)
