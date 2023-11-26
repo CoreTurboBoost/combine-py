@@ -44,7 +44,7 @@ if (argv[1] == "--error-codes"):
     print(f" file path input, output error: {app_error_code_filepath_io_error}")
     print(f" missing required option(s): {app_error_code_missing_required_option}")
     print(f" colliding defined options: {app_error_code_colliding_options}")
-    print(f" width or hight of image is zero: {app_error_code_image_size_zero}")
+    print(f" width or height of image is zero: {app_error_code_image_size_zero}")
     sys.exit()
 
 import pygame
