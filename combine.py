@@ -7,10 +7,10 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 7
+VERSION_PATCH = 8
 
 if (argc == 1):
-    print(f"\'{sys.argv[0]} --help\' for help page")
+    print(f"\'python3 {argv[0]} --help\' for help page")
     sys.exit()
 
 if (argv[1] == "--help" or argv[1] == "-h"):
@@ -87,38 +87,38 @@ for arg_index in range(1, argc):
     elif (arg[0] != "-"):
         input_images_filepath.append(arg)
     else:
-        print(f"[APP] [ARG] \'{arg}\' not recognised", file=sys.stderr)
+        print(f"[{argv[0]}] [ARG] \'{arg}\' not recognised", file=sys.stderr)
         arg_error_count += 1
         
 if (output_image_filepath == "" and not app_option_state_script):
-    print(f"[APP] Warning. No output file path specified. using out.png", file=sys.stderr)
+    print(f"[{argv[0]}] Warning. No output file path specified. using out.png", file=sys.stderr)
     output_image_filepath = "out.png"
 
 if (arg_error_count > 0):
-    print(f"[APP] Exiting. [ARG] Error count: {arg_error_count}")
+    print(f"[{argv[0]}] Exiting. [ARG] Error count: {arg_error_count}")
     sys.exit(app_error_code_arg_error)
 
 if (app_option_state_align_left_right == False and app_option_state_align_top_bottom == False):
     if (app_option_state_script):
-        print(f"[APP] Exiting. Need alignment option")
+        print(f"[{argv[0]}] Exiting. Need alignment option")
         sys.exit(app_error_code_missing_required_option)
     else:
-        print(f"[APP] Warning. No alignment option given. Using align left to right", file=sys.stderr)
+        print(f"[{argv[0]}] Warning. No alignment option given. Using align left to right", file=sys.stderr)
         app_option_state_align_left_right = True
 
 if (app_option_state_align_left_right and app_option_state_align_top_bottom and app_option_state_script):
-    print(f"[APP] Exiting. Both alignment options cannot be used at the same time")
+    print(f"[{argv[0]}] Exiting. Both alignment options cannot be used at the same time")
     sys.exit(app_error_code_colliding_options)
 elif (app_option_state_align_left_right and app_option_state_align_top_bottom):
-    print(f"[APP] Warning. Both alignment options connet be used at the same time. Using alignment left to right only.", file=sys.stderr)
+    print(f"[{argv[0]}] Warning. Both alignment options connet be used at the same time. Using alignment left to right only.", file=sys.stderr)
     app_option_state_align_left_right = True
     app_option_state_align_top_bottom = False
 
 if (input_images_filepath == []):
-    print(f"[APP] Exiting. Need at least a input image")
+    print(f"[{argv[0]}] Exiting. Need at least a input image")
     sys.exit(app_error_code_missing_required_option)
 if (output_image_filepath == None):
-    print(f"[APP] Exiting. Need output image file path")
+    print(f"[{argv[0]}] Exiting. Need output image file path")
     sys.exit(app_error_code_missing_required_option)
 
 if (app_option_state_verbose):
@@ -127,15 +127,15 @@ if (app_option_state_verbose):
         input_images_filepath_str += f"\'{input_image_filepath}\'"
         if (input_image_filepath_index != len(input_images_filepath) -1):
             input_images_filepath_str += ", "
-    print(f"[APP] [VERBOSE] Input file paths: {input_images_filepath_str}")
-    print(f"[APP] [VERBOSE] Output file path: {output_image_filepath}")
-    print(f"[APP] [VERBOSE] Script mode enabled: {app_option_state_script}")
+    print(f"[{argv[0]}] [VERBOSE] Input file paths: {input_images_filepath_str}")
+    print(f"[{argv[0]}] [VERBOSE] Output file path: {output_image_filepath}")
+    print(f"[{argv[0]}] [VERBOSE] Script mode enabled: {app_option_state_script}")
     alignment_type_str = "Unrecognised alignment type"
     if (app_option_state_align_left_right):
         alignment_type_str = "left to right"
     elif (app_option_state_align_top_bottom):
         alignment_type_str = "top to bottom"
-    print(f"[APP] [VERBOSE] Alignment type: {alignment_type_str}")
+    print(f"[{argv[0]}] [VERBOSE] Alignment type: {alignment_type_str}")
 
 # Loading input files from file paths
 
@@ -146,14 +146,14 @@ for input_filepath_index in input_images_filepath:
     try:
         input_images_surface.append(pygame.image.load(input_filepath_index))
     except FileNotFoundError:
-        print(f"[APP] Warning. Could not find image \'{input_filepath_index}\'", file=sys.stderr)
+        print(f"[{argv[0]}] Warning. Could not find image \'{input_filepath_index}\'", file=sys.stderr)
         error_filepath_load_count += 1
     except pygame.error:
-        print(f"[APP] Warning. Could not load image \'{input_filepath_index}\', {sys.exc_info()[1]}", file=sys.stderr)
+        print(f"[{argv[0]}] Warning. Could not load image \'{input_filepath_index}\', {sys.exc_info()[1]}", file=sys.stderr)
         error_filepath_load_count += 1
 
 if (error_filepath_load_count > 0 and app_option_state_script):
-    print(f"[APP] Exiting. Input file path error count: {error_filepath_load_count}")
+    print(f"[{argv[0]}] Exiting. Input file path error count: {error_filepath_load_count}")
     sys.exit(app_error_code_filepath_not_found)
 
 max_width = 0
@@ -171,10 +171,10 @@ if (app_option_state_align_top_bottom):
             max_width = surface.get_width()
 
 if (app_option_state_verbose):
-    print(f"[APP] [VERBOSE] Output image pixel size (width, height): ({max_width}, {max_height})")
+    print(f"[{argv[0]}] [VERBOSE] Output image pixel size (width, height): ({max_width}, {max_height})")
 
 if (max_width == 0 or max_height == 0):
-    print(f"[APP] Exiting. Output image width or height is zero")
+    print(f"[{argv[0]}] Exiting. Output image width or height is zero")
     sys.exit(app_error_code_image_size_zero)
 
 output_image_surface = pygame.Surface((max_width, max_height), pygame.SRCALPHA)
@@ -204,7 +204,7 @@ if (pathlib.Path(output_image_filepath).exists() and not app_option_state_script
 try:
     pygame.image.save(output_image_surface, output_image_filepath)
 except:
-    print(f"[APP] Could not save to file path: {output_image_filepath}")
+    print(f"[{argv[0]}] Could not save to file path: {output_image_filepath}")
     if (app_option_state_script):
         sys.exit(app_error_code_filepath_not_found)
 
