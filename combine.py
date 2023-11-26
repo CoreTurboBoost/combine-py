@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 12
+VERSION_PATCH = 13
 
 if (argc == 1):
     print(f"\'python3 {argv[0]} --help\' for help page")
@@ -35,13 +35,13 @@ if (argv[1] == "--version"):
     sys.exit()
 
 app_error_code_arg_error = 1
-app_error_code_filepath_not_found = 2
+app_error_code_filepath_io_error = 2
 app_error_code_missing_required_option = 3
 app_error_code_colliding_options = 4
 app_error_code_image_size_zero = 5
 if (argv[1] == "--error-codes"):
     print(f" arg error: {app_error_code_arg_error}")
-    print(f" file path not found: {app_error_code_filepath_not_found}")
+    print(f" file path input, output error: {app_error_code_filepath_io_error}")
     print(f" missing required option(s): {app_error_code_missing_required_option}")
     print(f" colliding defined options: {app_error_code_colliding_options}")
     print(f" width or hight of image is zero: {app_error_code_image_size_zero}")
@@ -154,7 +154,7 @@ for input_filepath_index in input_images_filepath:
 
 if (error_filepath_load_count > 0 and app_option_state_script):
     print(f"[{argv[0]}] Exiting. Input file path error count: {error_filepath_load_count}")
-    sys.exit(app_error_code_filepath_not_found)
+    sys.exit(app_error_code_filepath_io_error)
 
 max_width = 0
 max_height = 0
@@ -195,7 +195,7 @@ if (pathlib.Path(output_image_filepath).exists() and not app_option_state_script
     print(f"Warning. Output image file path: \'{output_image_filepath}\' already exists")
     continue_input = None
     while True:
-        continue_input = input("Override file and continue anyway (Y[es] n[o]): ").lower().strip()
+        continue_input = input("Override file (Y[es] n[o]): ").lower().strip()
         if (continue_input in ["y", "ye", "yes"] or continue_input == ""):
             break
         if (continue_input == "n" or continue_input == "no"):
@@ -207,7 +207,7 @@ try:
 except:
     if (app_option_state_script):
         print(f"[{argv[0]}] Exiting. Could not save to file path: {output_image_filepath}")
-        sys.exit(app_error_code_filepath_not_found)
+        sys.exit(app_error_code_filepath_io_error)
     print(f"[{argv[0]}] Could not save to file path: {output_image_filepath}")
 
     print("Empty input would exit without saving file")
@@ -216,10 +216,10 @@ except:
     while state_continue:
         new_filepath = input("Enter new file path: ")
         if (new_filepath == ""):
-            confirm_input = input("Confirm: (Y[es]/no)")
+            confirm_input = input("Exit without saving output file (Y[es] n[o]): ")
             confirm_input_lower = confirm_input.lower()
             if (confirm_input_lower in ["y", "ye", "yes"] or confirm_input_lower == ""):
-                sys.exit(app_error_code_filepath_not_found)
+                sys.exit(app_error_code_filepath_io_error)
         try:
             pygame.image.save(output_image_surface, new_filepath)
             state_continue = False
