@@ -7,7 +7,7 @@ argc = len(argv)
 
 VERSION_MAJOR = 0
 VERSION_MINOR = 4
-VERSION_PATCH = 10
+VERSION_PATCH = 11
 
 if (argc == 1):
     print(f"\'python3 {argv[0]} --help\' for help page")
@@ -117,7 +117,7 @@ elif (app_option_state_align_left_right and app_option_state_align_top_bottom):
 if (input_images_filepath == []):
     print(f"[{argv[0]}] Exiting. Need at least a input image")
     sys.exit(app_error_code_missing_required_option)
-if (output_image_filepath == None):
+if (output_image_filepath == ""):
     print(f"[{argv[0]}] Exiting. Need output image file path")
     sys.exit(app_error_code_missing_required_option)
 
